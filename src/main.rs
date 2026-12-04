@@ -4,7 +4,7 @@ use std::{path::PathBuf, process};
 
 #[derive(Parser)]
 #[command(version, about = "Prints the dimensions of an image in 'width x height' format.", long_about = None)]
-#[command(group(ArgGroup::new("dimension").args(&["width", "height"]).multiple(false)))]
+#[command(group(ArgGroup::new("output").args(&["width", "height", "json"]).multiple(false)))]
 struct Args {
   /// Target image
   file: Option<PathBuf>,
@@ -14,6 +14,9 @@ struct Args {
   /// Output only the height of the image
   #[arg(short, long)]
   height: bool,
+  /// Output dimensions in JSON format
+  #[arg(short, long)]
+  json: bool,
 }
 
 fn main() {
@@ -35,13 +38,15 @@ fn main() {
     },
   };
 
-  let dimension = img.dimensions();
+  let (width, height) = img.dimensions();
 
-  if args.width {
-    println!("{}", dimension.0);
+  if args.json {
+    println!(r#"{{"width": {}, "height": {}}}"#, width, height);
+  } else if args.width {
+    println!("{}", width);
   } else if args.height {
-    println!("{}", dimension.1);
+    println!("{}", height);
   } else {
-    println!("{} x {}", dimension.0, dimension.1);
+    println!("{} x {}", width, height);
   }
 }
